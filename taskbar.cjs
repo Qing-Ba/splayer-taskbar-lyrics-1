@@ -64,7 +64,12 @@ module.exports = function attachTaskbar(win, native, getConfig, log) {
   }
 
   const service = new native.TaskbarService(layout);
-  const update = () => { if (!stopped) service.update(getConfig().maxWidth); };
+  const update = () => {
+    if (!stopped) {
+      const { maxWidth, position } = getConfig();
+      service.update(maxWidth, position);
+    }
+  };
   function syncVisibility() {
     if (stopped || win.isDestroyed()) return;
     const next = native.taskbarExposed(hwnd);

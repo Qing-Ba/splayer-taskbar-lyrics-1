@@ -108,7 +108,7 @@
   transition: opacity 0.25s ease;
 }
 .container.is-hovered .controls-wrapper {
-  max-width: calc(3 * (100vh - 16px) + 16px);
+  max-width: calc(3 * (100vh - var(--tbl-vertical-inset) * 2 - 8px) + 18px);
   pointer-events: auto;
 }
 .container.is-hovered .controls-inner {

@@ -93,9 +93,28 @@ pub fn sync_z_order(child_wnd: HWND, taskbar: HWND) {
 pub use win10::LegacyStrategy;
 pub use win11::Win11Strategy;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum LayoutPosition {
+    #[default]
+    Auto,
+    Left,
+    Right,
+}
+
+impl LayoutPosition {
+    pub fn from_str_opt(value: Option<&str>) -> Self {
+        match value {
+            Some("left") => Self::Left,
+            Some("right") => Self::Right,
+            _ => Self::Auto,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct LayoutParams {
     pub lyric_width: i32,
+    pub position: LayoutPosition,
 }
 
 #[derive(Debug, Clone, Copy, Default)]
