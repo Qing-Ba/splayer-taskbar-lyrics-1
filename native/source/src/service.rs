@@ -21,8 +21,8 @@ use napi::{
 use napi_derive::napi;
 use windows::Win32::Foundation::HWND;
 
-/// 置顶状态比对间隔：全屏应用切换时歌词窗口最多滞后这么久才随任务栏沉下/浮起
-const Z_ORDER_SYNC_INTERVAL: Duration = Duration::from_millis(250);
+/// 置顶状态比对间隔：窗口切换或全屏切换时快速跟随任务栏 Z 序，避免短暂被任务栏盖住导致闪烁
+const Z_ORDER_SYNC_INTERVAL: Duration = Duration::from_millis(40);
 
 type LayoutTsfn =
     ThreadsafeFunction<JsTaskbarLayout, UnknownReturnValue, JsTaskbarLayout, Status, false>;
@@ -175,6 +175,9 @@ fn worker_loop(rx: &Receiver<TaskbarCommand>, tsfn: &LayoutTsfn) {
 
                 if !run_update_with_retry(&mut strategy, final_width, final_position, tsfn, rx) {
                     break;
+                }
+                if let (Some(s), Some(hwnd)) = (strategy.as_ref(), last_hwnd) {
+                    sync_z_order(HWND(hwnd as *mut c_void), s.taskbar_hwnd());
                 }
             }
 
